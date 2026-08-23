@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅遊分帳小幫手</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --border: #e5e7eb;
+            --text: #1f2937;
+            --text-muted: #6b7280;
+            --accent: #10b981;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin: 0;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: #f9fafb;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            background-color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.99);
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f3f4f6;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .checkbox-item:has(input:checked) {
+            background: #e0e7ff;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .rate-badge {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            background: #fca5a5;
+        }
+
+        .result-card {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+
+        .result-card strong {
+            color: #065f46;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>✈️ 旅遊花費結算計算器</h1>
+        <p>自動取得即時匯率 · 一鍵輕鬆算清分攤金額</p>
+    </div>
+
+    <!-- 1. 成員設定 -->
+    <div class="card">
+        <div class="card-title">1. 設定同行夥伴</div>
+        <div class="form-group">
+            <label>請輸入同行朋友姓名（用逗點隔開，例如：小明, 小華, 小美）</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="member-input" placeholder="小明, 小華, 小美" style="flex: 1;" value="小明, 小華, 小美">
+                <button class="btn" onclick="saveMembers()">儲存名單</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 即時匯率資訊 -->
+    <div class="card">
+        <div class="card-title">
+            <span>2. 每日即時匯率 (對台幣 TWD)</span>
+            <button class="btn btn-secondary" onclick="fetchRates()">更新匯率</button>
+        </div>
+        <div class="rate-badge" id="rate-display">
+            匯率載入中...
+        </div>
+    </div>
+
+    <!-- 3. 新增消費紀錄 -->
+    <div class="card">
+        <div class="card-title">3. 新增消費明細</div>
+        <div class="grid" style="margin-bottom: 16px;">
+            <div class="form-group">
+                <label>日期</label>
+                <input type="date" id="exp-date">
+            </div>
+            <div class="form-group">
+                <label>付款人</label>
+                <select id="exp-payer">
+                    <option value="">請先儲存名單</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>消費項目</label>
+                <input type="text" id="exp-item" placeholder="例：晚餐 / 環球影城門票">
+            </div>
+            <div class="form-group">
+                <label>金額</label>
+                <input type="number" id="exp-amount" placeholder="0" min="0" step="any">
+            </div>
+            <div class="form-group">
+                <label>幣別</label>
+                <select id="exp-currency">
+                    <option value="JPY">日幣 (JPY)</option>
+                    <option value="KRW">韓幣 (KRW)</option>
+                    <option value="CNY">人民幣 (CNY)</option>
+                    <option value="THB">泰銖 (THB)</option>
+                    <option value="TWD">台幣 (TWD)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label>分攤人員（勾選參與分攤的朋友）</label>
+            <div class="checkbox-group" id="exp-split-container">
+                <span style="color: var(--text-muted); font-size: 0.9rem;">請先設定夥伴名單</span>
+            </div>
+        </div>
+
+        <button class="btn" onclick="addExpense()" style="width: 100%;">新增此筆消費</button>
+    </div>
+
+    <!-- 4. 消費明細列表 -->
+    <div class="card">
+        <div class="card-title">4. 花費明細</div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>付款人</th>
+                        <th>項目</th>
+                        <th>原幣金額</th>
+                        <th>折合台幣</th>
+                        <th>分攤對象</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="expense-table-body">
+                    <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">尚無消費紀錄</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 5. 最終結算結果 -->
+    <div class="card">
+        <div class="card-title">5. 最終拆帳結算</div>
+        <button class="btn" onclick="calculateSettlement()" style="width: 100%; margin-bottom: 16px; background-color: var(--accent);">計算誰該給誰錢</button>
+        <div id="settlement-results"></div>
+    </div>
+</div>
+
+<script>
+    let members = [];
+    let expenses = [];
+    let rates = { JPY: 0.21, KRW: 0.024, CNY: 4.4, THB: 0.92, TWD: 1.0 };
+
+    // 初始化頁面
+    window.onload = function() {
+        document.getElementById('exp-date').valueAsDate = new Date();
+        saveMembers();
+        fetchRates();
+    };
+
+    // 抓取即時匯率 (使用 ExchangeRate-API)
+    async function fetchRates() {
+        const rateDisplay = document.getElementById('rate-display');
+        rateDisplay.innerText = "更新匯率中...";
+        try {
+            const res = await fetch('https://open.er-api.com/v6/latest/TWD');
+            const data = await res.json();
+            if (data && data.rates) {
+                rates.JPY = 1 / data.rates.JPY;
+                rates.KRW = 1 / data.rates.KRW;
+                rates.CNY = 1 / data.rates.CNY;
+                rates.THB = 1 / data.rates.THB;
+                
+                rateDisplay.innerHTML = `
+                    <span>🇯🇵 日幣: <b>${rates.JPY.toFixed(4)}</b></span>
+                    <span>🇰🇷 韓幣: <b>${rates.KRW.toFixed(4)}</b></span>
+                    <span>🇨🇳 人民幣: <b>${rates.CNY.toFixed(4)}</b></span>
+                    <span>🇹🇭 泰銖: <b>${rates.THB.toFixed(4)}</b></span>
+                `;
+            }
+        } catch (e) {
+            rateDisplay.innerHTML = "⚠️ 匯率取得失敗，使用預設參考匯率。";
+        }
+    }
+
+    // 儲存並更新夥伴下拉選單
+    function saveMembers() {
+        const input = document.getElementById('member-input').value;
+        members = input.split(/[,，]/).map(m => m.trim()).filter(m => m.length > 0);
+
+        // 更新付款人下拉選單
+        const payerSelect = document.getElementById('exp-payer');
+        payerSelect.innerHTML = members.map(m => `<option value="${m}">${m}</option>`).join('');
+
+        // 更新分攤人員勾選框
+        const splitContainer = document.getElementById('exp-split-container');
+        if (members.length === 0) {
+            splitContainer.innerHTML = '<span style="color: var(--text-muted); font-size: 0.9rem;">請輸入夥伴名單</span>';
+            return;
+        }
+
+        splitContainer.innerHTML = members.map(m => `
+            <label class="checkbox-item">
+                <input type="checkbox" value="${m}" class="split-checkbox" checked> ${m}
+            </label>
+        `).join('');
+    }
+
+    // 新增花費
+    function addExpense() {
+        const date = document.getElementById('exp-date').value;
+        const payer = document.getElementById('exp-payer').value;
+        const item = document.getElementById('exp-item').value.trim() || '一般消費';
+        const amount = parseFloat(document.getElementById('exp-amount').value);
+        const currency = document.getElementById('exp-currency').value;
+
+        // 取得被勾選的分攤人員
+        const checkedBoxes = document.querySelectorAll('.split-checkbox:checked');
+        const splitMembers = Array.from(checkedBoxes).map(cb => cb.value);
+
+        if (!payer || isNaN(amount) || amount <= 0 || splitMembers.length === 0) {
+            alert('請完整填寫付款人、消費金額（需大於0）並至少勾選一位分攤人員！');
+            return;
+        }
+
+        const rate = rates[currency] || 1;
+        const twdAmount = Math.round(amount * rate);
+
+        expenses.push({
+            id: Date.now(),
+            date,
+            payer,
+            item,
+            amount,
+            currency,
+            twdAmount,
+            splitMembers
+        });
+
+        renderExpenses();
+
+        // 清空欄位
+        document.getElementById('exp-item').value = '';
+        document.getElementById('exp-amount').value = '';
+    }
+
+    // 刪除花費
+    function deleteExpense(id) {
+        expenses = expenses.filter(e => e.id !== id);
+        renderExpenses();
+    }
+
+    // 渲染表格
+    function renderExpenses() {
+        const tbody = document.getElementById('expense-table-body');
+        if (expenses.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">尚無消費紀錄</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = expenses.map(e => `
+            <tr>
+                <td>${e.date}</td>
+                <td><b>${e.payer}</b></td>
+                <td>${e.item}</td>
+                <td>${e.amount.toLocaleString()} ${e.currency}</td>
+                <td><b>NT$ ${e.twdAmount.toLocaleString()}</b></td>
+                <td>${e.splitMembers.join(', ')}</td>
+                <td><button class="delete-btn" onclick="deleteExpense(${e.id})">刪除</button></td>
+            </tr>
+        `).join('');
+    }
+
+    // 結算演算法
+    function calculateSettlement() {
+        const resultsContainer = document.getElementById('settlement-results');
+        resultsContainer.innerHTML = '';
+
+        if (expenses.length === 0) {
+            resultsContainer.innerHTML = '<p style="color: var(--text-muted); margin: 0;">尚無任何花費可供結算。</p>';
+            return;
+        }
+
+        const balances = {};
+        members.forEach(m => balances[m] = 0);
+
+        expenses.forEach(e => {
+            const twd = e.twdAmount;
+            const perPerson = twd / e.splitMembers.length;
+
+            balances[e.payer] = (balances[e.payer] || 0) + twd;
+            e.splitMembers.forEach(m => {
+                balances[m] = (balances[m] || 0) - perPerson;
+            });
+        });
+
+        let debtors = [];
+        let creditors = [];
+
+        Object.keys(balances).forEach(person => {
+            const net = Math.round(balances[person]);
+            if (net < -1) debtors.push({ person, amount: -net });
+            else if (net > 1) creditors.push({ person, amount: net });
+        });
+
+        let i = 0, j = 0;
+        const transactions = [];
+
+        while (i < debtors.length && j < creditors.length) {
+            let debtor = debtors[i];
+            let creditor = creditors[j];
+            let payment = Math.min(debtor.amount, creditor.amount);
+
+            transactions.push({
+                from: debtor.person,
+                to: creditor.person,
+                amount: Math.round(payment)
+            });
+
+            debtor.amount -= payment;
+            creditor.amount -= payment;
+
+            if (debtor.amount <= 1) i++;
+            if (creditor.amount <= 1) j++;
+        }
+
+        if (transactions.length === 0) {
+            resultsContainer.innerHTML = '<div class="result-card">🎉 大家的花費剛好平分，不需要互相給錢！</div>';
+            return;
+        }
+
+        resultsContainer.innerHTML = transactions.map(t => `
+            <div class="result-card">
+                <span>💸 <strong>${t.from}</strong> 應給 <strong>${t.to}</strong></span>
+                <strong style="font-size: 1.1rem;">NT$ ${t.amount.toLocaleString()}</strong>
+            </div>
+        `).join('');
+    }
+</script>
+
+</body>
+</html>
